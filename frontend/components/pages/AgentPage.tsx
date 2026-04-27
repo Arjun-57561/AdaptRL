@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react"
 import { SeriesPoint } from "@/lib/types"
-import { startTraining, pauseTraining, resetTraining, startPPOTraining, startA2CTraining } from "@/lib/api"
+import { startTraining, pauseTraining, resetTraining, startPPOTraining, startA2CTraining, startSACTraining } from "@/lib/api"
 import { Chart, registerables } from "chart.js"
 
 Chart.register(...registerables)
@@ -98,6 +98,15 @@ export default function AgentPage({ series, logs }: Props) {
     }
   }
 
+  const handleStartSAC = async () => {
+    try {
+      const data = await startSACTraining(10000)
+      console.log("SAC Training started:", data)
+    } catch (err) {
+      console.error("Failed to start SAC training:", err)
+    }
+  }
+
   return (
     <div className="grid-2">
       <div className="card">
@@ -108,7 +117,7 @@ export default function AgentPage({ series, logs }: Props) {
 
         <table className="table">
           <tbody>
-            <tr><td>Algorithm</td><td>PPO</td></tr>
+            <tr><td>Algorithms</td><td>PPO, A2C, SAC</td></tr>
             <tr><td>Learning Rate</td><td>3e-4</td></tr>
             <tr><td>Batch Size</td><td>64</td></tr>
             <tr><td>N Steps</td><td>2048</td></tr>
@@ -124,6 +133,7 @@ export default function AgentPage({ series, logs }: Props) {
         <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
           <button className="btn-action" onClick={handleStartPPO}>Train PPO</button>
           <button className="btn-action" onClick={handleStartA2C}>Train A2C</button>
+          <button className="btn-action" onClick={handleStartSAC}>Train SAC</button>
           <button className="btn-action" onClick={() => startTraining()}>Start Sim</button>
           <button className="btn-action neutral" onClick={() => pauseTraining()}>Pause</button>
           <button className="btn-action danger" onClick={() => resetTraining()}>Reset</button>
