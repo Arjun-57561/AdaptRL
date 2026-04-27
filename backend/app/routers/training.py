@@ -1,9 +1,10 @@
 import asyncio
 from concurrent.futures import ProcessPoolExecutor
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from ..schemas.training import TrainingStatus
 from ..services.state_store import store
 from ..services import rl_trainer
+from ..core.auth import require_api_key
 
 router = APIRouter(prefix="/api/training", tags=["training"])
 
@@ -37,20 +38,39 @@ def reset_training():
 
 
 @router.post("/start_ppo_training", response_model=TrainingStatus)
-async def start_ppo_training(timesteps: int = 10000):
+async def start_ppo_training(
+    timesteps: int = 10000,
+    _key: str = Depends(require_api_key),
+):
     """Start PPO training in the background."""
     loop = asyncio.get_event_loop()
     loop.run_in_executor(_executor, rl_trainer.train_ppo, timesteps)
     return TrainingStatus(
-        training_running=True, message=f"PPO training started for {timesteps} timesteps"
+        training_running=True, message=f"PPO training started ({timesteps} steps)"
     )
 
 
 @router.post("/start_a2c_training", response_model=TrainingStatus)
-async def start_a2c_training(timesteps: int = 10000):
+async def start_a2c_training(
+    timesteps: int = 10000,
+    _key: str = Depends(require_api_key),
+):
     """Start A2C training in the background."""
     loop = asyncio.get_event_loop()
     loop.run_in_executor(_executor, rl_trainer.train_a2c, timesteps)
     return TrainingStatus(
-        training_running=True, message=f"A2C training started for {timesteps} timesteps"
+        training_running=True, message=f"A2C training started ({timesteps} steps)"
+    )
+
+
+@router.post("/start_sac_training", response_model=TrainingStatus)
+async def start_sac_training(
+    timesteps: int = 10000,
+    _key: str = Depends(require_api_key),
+):
+    """Start SAC training in the background."""
+    loop = asyncio.get_event_loop()
+    loop.run_in_executor(_executor, rl_trainer.train_sac, timesteps)
+    return TrainingStatus(
+        training_running=True, message=f"SAC training started ({timesteps} steps)"
     )

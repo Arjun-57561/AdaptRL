@@ -4,6 +4,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     app_name: str = "AdaptRL Backend"
     cors_origins: str = "http://localhost:3000"
+    api_key: str = ""  # empty = auth disabled (safe default)
 
     @property
     def cors_origins_list(self) -> list[str]:
